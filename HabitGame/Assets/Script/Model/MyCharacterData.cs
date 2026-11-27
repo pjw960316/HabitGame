@@ -223,7 +223,7 @@ public class MyCharacterData
             totalSiestaMinutes = 1;
         }
 
-        var key = DateTime.Now.ToString("yyyyMMdd");
+        var key = DateTimeHelper.ToDateKey(DateTime.Now);
         if (_siestaTimeRecordDictionary.TryGetValue(key, out var prevSiestaMinutes))
         {
             totalSiestaMinutes += prevSiestaMinutes;
