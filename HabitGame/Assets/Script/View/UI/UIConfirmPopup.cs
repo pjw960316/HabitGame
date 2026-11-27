@@ -13,13 +13,6 @@ public class UIConfirmPopup : UIPopupBase
     // 확인을 눌렀을 때 Subscribe에 걸린 메서드의 실행이다. => RX
     private readonly Subject<Unit> _onConfirmed = new();
     public IObservable<Unit> OnConfirmed => _onConfirmed;
-
-    protected sealed override void Initialize()
-    {
-        base.Initialize();
-        
-        
-    }
     
     protected override void InitializeEPopupKey()
     {

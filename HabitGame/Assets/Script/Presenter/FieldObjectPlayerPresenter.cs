@@ -65,8 +65,6 @@ public sealed class FieldObjectPlayerPresenter : FieldObjectPresenterBase
         {
             moveDirection.Normalize();
         }
-
-        Debug.Log($"{moveVector}");
         
         _fieldObjectPlayer.ChangePlayerMoveDirection(moveDirection);
         _fieldObjectPlayerData.ChangePlayerState(moveDirection == Vector3.zero ? EPlayerState.IDLE : EPlayerState.MOVE);

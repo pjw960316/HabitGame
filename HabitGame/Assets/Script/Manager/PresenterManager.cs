@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using UniRx;
+using UnityEngine;
 
 // NOTE
 // Factory 역할
@@ -65,6 +67,9 @@ public class PresenterManager : ManagerBase<PresenterManager>
     // 자신과 직접 묶인 (MVP) view의 생성 때도 호출된다.
     // 이중 바인딩이 되지 않게 주의해야 한다.
     // 자신과 생명주기가 다른 Popup의 생성 때 UniRx Subscribe 하기 위한 용도
+    
+    // WARNING
+    // MainScene 키고 돌리면 두 번 콜 됨.
     private void BroadcastPopupOpened(UIPopupBase popup)
     {
         foreach (var presenter in _livedPresenterHashSet)
