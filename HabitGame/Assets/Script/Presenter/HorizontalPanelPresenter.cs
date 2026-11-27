@@ -73,7 +73,7 @@ public class HorizontalPanelPresenter : PresenterBase
         }
     }
     
-    private void OnWithdrawConfirmed(Unit confirmation)
+    private void OnWithdrawConfirmed(Unit _)
     {
         _myCharacterManager.WithdrawWaterPoints();
         

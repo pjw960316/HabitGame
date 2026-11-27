@@ -28,7 +28,15 @@ public class UIConfirmPopup : UIPopupBase
 
     protected override void BindEvent()
     {
-        _confirmButton.OnClick.AddListener(() => _onConfirmed.OnNext(Unit.Default));
+        _confirmButton.OnClick.AddListener(OnClickConfirmButton);
+    }
+
+    private void OnClickConfirmButton()
+    {
+        _onConfirmed.OnNext(Unit.Default);
+        
+        ClosePopup();
+        UIManager.Instance.RemoveOpenedPopup(EPopupKey);
     }
 
     private void OnDestroy()
