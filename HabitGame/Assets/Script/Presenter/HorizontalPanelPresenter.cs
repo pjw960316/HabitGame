@@ -77,6 +77,8 @@ public class HorizontalPanelPresenter : PresenterBase
     {
         _myCharacterManager.WithdrawWaterPoints();
         
+        // NOTE
+        // 0으로 갱신!
         UpdateWaterPoint();
     }
 
