@@ -86,6 +86,30 @@ public class MyCharacterManager : ManagerBase<MyCharacterManager>
         //_siestaHandler.SaveMyCharacterDataXML();
     }
 
+    public void WithdrawWaterPoints()
+    {
+        var latestCheckDate = _waterPointHandler.GetLatestUnwithdrawnCheckDate();
+        if (!latestCheckDate.HasValue)
+        {
+            return;
+        }
+
+        var previousWithdrawnDate = _myCharacterData.LatestWithdrawnPointDate;
+        _myCharacterData.LatestWithdrawnPointDate = latestCheckDate.Value;
+
+        try
+        {
+            UpdateXmlData();
+        }
+        catch
+        {
+            _myCharacterData.LatestWithdrawnPointDate = previousWithdrawnDate;
+            throw;
+        }
+
+        _waterPointHandler.RefreshCheckCount();
+    }
+
     #endregion
 
     #region 5-2. Methods
@@ -203,7 +227,7 @@ public class MyCharacterManager : ManagerBase<MyCharacterManager>
         private readonly MyCharacterData _myCharacterData;
         private readonly AndroidManager _androidManager;
 
-        public readonly int CheckCount;
+        public int CheckCount { get; private set; }
 
         public WaterPointHandler(MyCharacterData myCharacterData)
         {
@@ -220,11 +244,11 @@ public class MyCharacterManager : ManagerBase<MyCharacterManager>
             
             // NOTE
             // 2. 초기화 시점 이후의 앱 푸시 횟수
-            CheckCount = CountChecksSinceReset();
+            RefreshCheckCount();
         }
         
 
-        private int CountChecksSinceReset()
+        public void RefreshCheckCount()
         {
             var latestWithdrawnDate = DateTimeHelper.ToDateNumber(_myCharacterData.LatestWithdrawnPointDate);
             var count = 0;
@@ -237,11 +261,26 @@ public class MyCharacterManager : ManagerBase<MyCharacterManager>
                 }
             }
 
-            return count;
+            CheckCount = count;
         }
-        
-        // TODO
-        // 내가 출금 버튼 눌렀을 때 데이터 업데이트 하는 거 필요함.
+
+        public DateTime? GetLatestUnwithdrawnCheckDate()
+        {
+            var withdrawnDate = DateTimeHelper.ToDateNumber(_myCharacterData.LatestWithdrawnPointDate);
+            var latestCheckDate = withdrawnDate;
+
+            foreach (var confirmedDate in _myCharacterData.ConfirmedWaterDates)
+            {
+                latestCheckDate = Math.Max(latestCheckDate, confirmedDate);
+            }
+
+            if (latestCheckDate == withdrawnDate)
+            {
+                return null;
+            }
+
+            return DateTime.ParseExact(latestCheckDate.ToString("D8", CultureInfo.InvariantCulture), "yyyyMMdd", CultureInfo.InvariantCulture);
+        }
 
         // TODO
         // 필요 없는 기능

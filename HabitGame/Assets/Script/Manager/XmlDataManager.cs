@@ -130,10 +130,31 @@ public class XmlDataManager : ManagerBase<XmlDataManager>
         var xmlFileData = GetXmlFileData(typeof(T));
         var serializer = new XmlSerializer(typeof(T));
         var path = xmlFileData.PersistentFilePath;
+        var tempPath = $"{path}.{Guid.NewGuid():N}.tmp";
 
-        using var writer = new StreamWriter(path);
+        try
+        {
+            using (var writer = new StreamWriter(tempPath))
+            {
+                serializer.Serialize(writer, dataType);
+            }
 
-        serializer.Serialize(writer, dataType);
+            if (File.Exists(path))
+            {
+                File.Replace(tempPath, path, null);
+            }
+            else
+            {
+                File.Move(tempPath, path);
+            }
+        }
+        finally
+        {
+            if (File.Exists(tempPath))
+            {
+                File.Delete(tempPath);
+            }
+        }
     }
 
     private XmlFileData GetXmlFileData(Type dataType)
