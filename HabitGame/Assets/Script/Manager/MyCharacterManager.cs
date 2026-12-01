@@ -86,7 +86,13 @@ public class MyCharacterManager : ManagerBase<MyCharacterManager>
         //_siestaHandler.SaveMyCharacterDataXML();
     }
 
-    public void WithdrawWaterPoints()
+    public void WithdrawAllPoints()
+    {
+        WithdrawWaterPoints();
+    }
+    
+    
+    private void WithdrawWaterPoints()
     {
         var latestCheckDate = _waterPointHandler.GetLatestUnwithdrawnCheckDate();
         if (!latestCheckDate.HasValue)

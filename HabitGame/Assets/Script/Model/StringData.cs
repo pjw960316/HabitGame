@@ -100,6 +100,7 @@ public enum EStringKey
     EAlarmTimerPopupTime,
     EQuitAlarmButton,
     EAlarmTimerPopupTitle,
+    EWithdrawButton,
 }
 
 // NOTE

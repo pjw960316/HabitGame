@@ -75,7 +75,7 @@ public class HorizontalPanelPresenter : PresenterBase
     
     private void OnWithdrawConfirmed(Unit _)
     {
-        _myCharacterManager.WithdrawWaterPoints();
+        _myCharacterManager.WithdrawAllPoints();
         
         // NOTE
         // 0으로 갱신!

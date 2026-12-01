@@ -46,6 +46,8 @@ MonoBehaviour:
       Value: "\uC54C\uB78C \uB044\uAE30"
     - Key: 15
       Value: "{0}\uBD84 \uC218\uBA74\uC774 \uC2DC\uC791 \uB418\uC5C8\uC2B5\uB2C8\uB2E4."
+    - Key: 16
+      Value: "\uCE74\uCE74\uC624\uBC45\uD06C \uCD9C\uAE08"
   _toastStringDictionary:
     _serializedList:
     - Key: 0
