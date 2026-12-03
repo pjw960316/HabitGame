@@ -204,7 +204,7 @@ public class MyCharacterManager : ManagerBase<MyCharacterManager>
         _myCharacterData.LogSiestaTimeRecordList();
     }
 
-    private void UpdateXmlData()
+    public void UpdateXmlData()
     {
         _xmlDataManager.SerializeXmlData<MyCharacterData>(_myCharacterData);
     }

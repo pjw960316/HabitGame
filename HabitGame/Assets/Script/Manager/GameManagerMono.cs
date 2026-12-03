@@ -5,6 +5,10 @@ using UnityEngine;
 // NOTE : 책임
 // 1. 모든 매니저를 들고 있는다.
 // 2. MonoBehaviour 보유  ->  유니티 이벤트 콜 처리를 받아서 다른 매니저에게 수행시킴
+
+// WARNING 
+// 기존의 ManagerBase를 상속 받지 않는다.
+// ManagerBase 상속은  ->  비모노로 책임 부여?
 public class GameManagerMono : MonoBehaviour
 {
     #region 1. Fields
@@ -43,8 +47,16 @@ public class GameManagerMono : MonoBehaviour
 
     #region 4. EventHandlers
 
-    //
+    // TODO
+    // 앱이 HOME으로 내려가면 모든 manager들에게 시킬 동작
     
+    // WARNING
+    // 현재는 임식 코드임.
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        MyCharacterManager.Instance.UpdateXmlData();
+    }
+
     #endregion
 
     #region 5. Methods
