@@ -54,6 +54,9 @@ public class GameManagerMono : MonoBehaviour
     // 현재는 임식 코드임.
     private void OnApplicationPause(bool pauseStatus)
     {
+#if DEVELOPMENT_BUILD
+        Debug.Log($"[{nameof(GameManagerMono)}] OnApplicationPause({pauseStatus})", this);
+#endif
         MyCharacterManager.Instance.UpdateXmlData();
     }
 
