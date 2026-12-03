@@ -25,7 +25,7 @@ public class GameStartManagerMono : MonoBehaviour
     [SerializeField] private LoadBackgroundImageMono _loadBackgroundImageMono;
     [SerializeField] private Canvas _canvas;
     [SerializeField] private List<ScriptableObject> _scriptableObjectModels;
-    [SerializeField] private GameManager _gameManager;
+    [SerializeField] private GameManagerMono _gameManager;
     
     private Assembly _cSharpAssembly;
 
@@ -65,8 +65,6 @@ public class GameStartManagerMono : MonoBehaviour
         InitializeManagers();
 
         InjectManagers();
-
-        //PrintManagers();
     }
 
     #endregion
@@ -220,7 +218,11 @@ public class GameStartManagerMono : MonoBehaviour
 
     private void InjectManagers()
     {
-        GameManager.Instance.SetManagers(_managerList);
+        _gameManager.SetManagers(_managerList);
+
+        // WARNING
+        // 이런 특수 setting은 이렇게 하자 일단.
+        ControllerConnectionManager.Instance.SetGameManager(_gameManager);
     }
 
     #endregion

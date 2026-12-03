@@ -1,11 +1,15 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
+// NOTE : 책임
+// 1. 모든 매니저를 들고 있는다.
+// 2. MonoBehaviour 보유  ->  유니티 이벤트 콜 처리를 받아서 다른 매니저에게 수행시킴
 public class GameManagerMono : MonoBehaviour
 {
     #region 1. Fields
 
-    //
+    private readonly Dictionary<Type, IManager> _managerDict = new();
     
     #endregion
 
@@ -21,6 +25,18 @@ public class GameManagerMono : MonoBehaviour
     private void Awake()
     {
         DontDestroyOnLoad(gameObject);
+
+        Initialize();
+    }
+
+    private void Start()
+    {
+        TurnOnScreenAlways();
+    }
+
+    private void Initialize()
+    {
+        
     }
 
     #endregion
@@ -33,7 +49,28 @@ public class GameManagerMono : MonoBehaviour
 
     #region 5. Methods
 
-    //
+    private void TurnOnScreenAlways()
+    {
+        Screen.sleepTimeout = SleepTimeout.NeverSleep;
+    }
+    
+    public void SetManagers(List<IManager> managerList)
+    {
+        foreach (var runTimeManager in managerList)
+        {
+            _managerDict[runTimeManager.GetType()] = runTimeManager;
+        }
+    }
+
+    public TManager GetManagerByType<TManager>() 
+        where TManager : class, IManager
+    {
+        if (_managerDict.TryGetValue(typeof(TManager), out var manager))
+        {
+            return manager as TManager;
+        }
+        throw new KeyNotFoundException($"Manager not found: {typeof(TManager)}");
+    }
     
     #endregion
 }
