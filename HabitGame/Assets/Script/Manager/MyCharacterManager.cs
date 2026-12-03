@@ -4,6 +4,9 @@ using System.Collections.Immutable;
 using System.Globalization;
 using JetBrains.Annotations;
 using UniRx;
+using Unity.VisualScripting;
+using UnityEngine;
+using Unit = UniRx.Unit;
 
 public class MyCharacterManager : ManagerBase<MyCharacterManager>
 {
@@ -13,6 +16,8 @@ public class MyCharacterManager : ManagerBase<MyCharacterManager>
     private XmlDataManager _xmlDataManager;
     private SiestaHandler _siestaHandler;
     private WaterPointHandler _waterPointHandler;
+    
+    private bool _characterDataDirtyFlag;
 
     private readonly Subject<Unit> _onUpdateRoutineSuccess = new();
     private readonly Subject<int> _onUpdateSiestaRecord = new();
@@ -43,7 +48,7 @@ public class MyCharacterManager : ManagerBase<MyCharacterManager>
 
     #region 4. EventHandlers
 
-    // default
+    //
 
     #endregion
 

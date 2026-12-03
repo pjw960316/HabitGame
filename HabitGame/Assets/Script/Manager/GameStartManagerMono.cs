@@ -25,7 +25,8 @@ public class GameStartManagerMono : MonoBehaviour
     [SerializeField] private LoadBackgroundImageMono _loadBackgroundImageMono;
     [SerializeField] private Canvas _canvas;
     [SerializeField] private List<ScriptableObject> _scriptableObjectModels;
-
+    [SerializeField] private GameManager _gameManager;
+    
     private Assembly _cSharpAssembly;
 
     private List<Type> _managerTypeList = new();
