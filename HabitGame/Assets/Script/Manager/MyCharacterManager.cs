@@ -287,43 +287,6 @@ public class MyCharacterManager : ManagerBase<MyCharacterManager>
 
             return DateTime.ParseExact(latestCheckDate.ToString("D8", CultureInfo.InvariantCulture), "yyyyMMdd", CultureInfo.InvariantCulture);
         }
-
-        // TODO
-        // 필요 없는 기능
-        // private void UpdateLastPointDate(DateTime lastPointDate, HashSet<string> confirmedDates)
-        // {
-        //     var latestCheckDate = lastPointDate.Date;
-        //
-        //     foreach (var confirmedDate in confirmedDates)
-        //     {
-        //         if (DateTime.TryParseExact(confirmedDate, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) &&
-        //             date > latestCheckDate)
-        //         {
-        //             latestCheckDate = date;
-        //         }
-        //     }
-        //
-        //     if (latestCheckDate > lastPointDate.Date)
-        //     {
-        //         _myCharacterData.LastWaterPointDate = latestCheckDate;
-        //     }
-        // }
-
-        // TODO
-        // 필요 없는 기능
-        // public int GetMonthlyCheckCount()
-        // {
-        //     var yearMonth = DateTimeHelper.ToYearMonth(DateTime.Now);
-        //     var checkCounts = _myCharacterData.WaterCheckCountsByMonth;
-        //
-        //     if (!checkCounts.TryGetValue(yearMonth, out var checkCount))
-        //     {
-        //         // WARNING : 없어도 계산을 위해 0을 리턴해줘야 한다!
-        //         return 0;
-        //     }
-        //
-        //     return checkCount;
-        // }
     }
 
     private sealed class SiestaHandler : IUpdateAndSaveData
