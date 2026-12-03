@@ -5,18 +5,6 @@ using System.Globalization;
 using JetBrains.Annotations;
 using UniRx;
 
-// NOTE : 추상화
-// 게임 전체 (씬 무관)에서 MVP 객체들로 인해 플레이어 데이터의 변경을 관리한다.
-// Event Call을 하나의 단위로 생각하고 -> MyCharacterData와 관련 XML을 모두 갱신한다.
-// 1. MyCharacterData 만 갱신 -> 영구적이지 못하나 게임 진행 도중에는 빠르고 간편
-// 2. Xml 전체 갱신 -> 영구 데이터를 갱신 그러나 Disk I/O 발생
-
-public interface IUpdateAndSaveData
-{
-    public void UpdateMyCharacterData(TimeSpan siestaTime);
-    public void SaveMyCharacterDataXML();
-}
-
 public class MyCharacterManager : ManagerBase<MyCharacterManager>
 {
     #region 1. Fields
@@ -289,7 +277,7 @@ public class MyCharacterManager : ManagerBase<MyCharacterManager>
         }
     }
 
-    private sealed class SiestaHandler : IUpdateAndSaveData
+    private sealed class SiestaHandler 
     {
         private readonly MyCharacterData _myCharacterData;
 
@@ -331,14 +319,6 @@ public class MyCharacterManager : ManagerBase<MyCharacterManager>
             }
 
             return totalSiestaMinutes * MyCharacterData.MONEY_PER_SIESTA_MINUTE;
-        }
-
-        // TODO
-        // 이게 필요할까? 그냥 통합 업데이트가 맞는가?
-        // C# -> XML
-        public void SaveMyCharacterDataXML()
-        {
-            
         }
     }
 }
