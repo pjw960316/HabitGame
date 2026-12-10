@@ -1,13 +1,10 @@
 using System;
 using UniRx;
-using UnityEngine;
 
-public abstract class UIPopupBase : MonoBehaviour, IView
+public abstract class UIPopupBase : UIScreenBase
 {
     #region 1. Fields
 
-    protected UIToastManager _uiToastManager;
-    protected PresenterManager _presenterManager;
     protected EPopupKey _ePopupKey;
 
     protected readonly CompositeDisposable _disposables = new();
@@ -24,33 +21,20 @@ public abstract class UIPopupBase : MonoBehaviour, IView
 
     #region 3. Constructor
 
-    private void Awake()
+    protected override void Initialize()
     {
+        base.Initialize();
+
         InitializeEPopupKey();
-        
-        Initialize();
-        
-        CreatePresenterByManager();
-
-        BindEvent();
     }
 
-    protected virtual void Initialize()
-    {
-        _uiToastManager = UIToastManager.Instance;
-        _presenterManager = PresenterManager.Instance;
-    }
+
     protected abstract void InitializeEPopupKey();
-    protected abstract void CreatePresenterByManager();
-    protected abstract void BindEvent();
-    
 
     #endregion
 
     #region 4. EventHandlers
 
-    // NOTE
-    // Presenter가 호출한다.
     public void ClosePopup()
     {
         _disposables?.Dispose();

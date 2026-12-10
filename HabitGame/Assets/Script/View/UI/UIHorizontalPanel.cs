@@ -1,15 +1,11 @@
 using System;
 using UniRx;
 using UnityEngine;
-using UnityEngine.Serialization;
 
-// TODO
-// 추후에는 Panel 자체를 Base로 만들고 abstract 화 시킬 지 모른다.
-public class UIHorizontalPanel : MonoBehaviour, IView
+
+public class UIHorizontalPanel : UIScreenBase
 {
     #region 1. Fields
-
-    private PresenterManager _presenterManager;
 
     [SerializeField] private UIImageWidget _siestaPointWidget;
     [SerializeField] private UIImageWidget _waterPointWidget;
@@ -27,17 +23,20 @@ public class UIHorizontalPanel : MonoBehaviour, IView
     #endregion
 
     #region 3. Constructor
-
-    private void Awake()
+    
+    protected override void Initialize()
     {
-        Initialize();
-
-        CreatePresenterByManager();
+        base.Initialize();
+    }
+    
+    protected sealed override void CreatePresenterByManager()
+    {
+        _presenterManager.CreatePresenter<HorizontalPanelPresenter>(this);
     }
 
-    private void Initialize()
+    protected sealed override void BindEvent()
     {
-        _presenterManager = PresenterManager.Instance;
+        //
     }
 
     #endregion
@@ -64,11 +63,6 @@ public class UIHorizontalPanel : MonoBehaviour, IView
     {
         _waterPointWidget.SetText(point.ToString("N0"));
     }
-
-    private void CreatePresenterByManager()
-    {
-        _presenterManager.CreatePresenter<HorizontalPanelPresenter>(this);
-    }
-
+    
     #endregion
 }
