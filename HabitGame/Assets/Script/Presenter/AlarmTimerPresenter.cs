@@ -2,7 +2,7 @@ using System;
 using UniRx;
 using UnityEngine;
 
-public class AlarmTimerPresenter : UIPresenterBase
+public class AlarmTimerPresenter : UIScreenPresenterBase
 {
     #region 1. Fields
 

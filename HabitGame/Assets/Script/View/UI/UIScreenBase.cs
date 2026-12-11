@@ -45,6 +45,11 @@ public abstract class UIScreenBase : MonoBehaviour, IView
     protected abstract void CreatePresenterByManager();
     
     protected abstract void BindEvent();
-    
+
+    public virtual void CloseScreen()
+    {
+        Destroy(gameObject);
+    }
+
     #endregion
 }

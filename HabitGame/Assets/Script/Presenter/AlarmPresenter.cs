@@ -1,6 +1,6 @@
 using UniRx;
 
-public class AlarmPresenter : UIPresenterBase
+public class AlarmPresenter : UIScreenPresenterBase
 {
     #region 1. Fields
 

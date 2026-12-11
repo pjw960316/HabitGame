@@ -35,11 +35,11 @@ public abstract class UIPopupBase : UIScreenBase
 
     #region 4. EventHandlers
 
-    public void ClosePopup()
+    public override void CloseScreen()
     {
         _disposables?.Dispose();
 
-        Destroy(gameObject);
+        base.CloseScreen();
     }
 
     #endregion

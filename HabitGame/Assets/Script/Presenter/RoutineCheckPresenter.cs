@@ -4,7 +4,7 @@ using Cysharp.Threading.Tasks;
 using JetBrains.Annotations;
 using UniRx;
 
-public class RoutineCheckPresenter : UIPresenterBase
+public class RoutineCheckPresenter : UIScreenPresenterBase
 {
     #region 1. Fields
 

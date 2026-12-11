@@ -1,6 +1,6 @@
 using UniRx;
 
-public class HorizontalPanelPresenter : PresenterBase
+public class HorizontalPanelPresenter : UIScreenPresenterBase
 {
     #region 1. Fields
 
@@ -24,6 +24,8 @@ public class HorizontalPanelPresenter : PresenterBase
 
     protected sealed override void InitializeView()
     {
+        base.InitializeView();
+
         _uiHorizontalPanel = _view as UIHorizontalPanel;
 
         ExceptionHelper.CheckNullException(_uiHorizontalPanel, "_uiHorizontalPanel");

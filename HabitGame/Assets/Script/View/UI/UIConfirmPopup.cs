@@ -35,7 +35,7 @@ public class UIConfirmPopup : UIPopupBase
     {
         _onConfirmed.OnNext(Unit.Default);
         
-        ClosePopup();
+        CloseScreen();
         UIManager.Instance.RemoveOpenedPopup(EPopupKey);
     }
 

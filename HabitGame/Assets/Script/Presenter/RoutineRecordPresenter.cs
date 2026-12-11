@@ -6,7 +6,7 @@ using UniRx;
 using UnityEngine;
 using ScrollData = UIRoutineRecordPopup.ScrollData;
 
-public class RoutineRecordPresenter : UIPresenterBase
+public class RoutineRecordPresenter : UIScreenPresenterBase
 {
     #region 1. Fields
 
