@@ -42,17 +42,30 @@ public class UIHorizontalPanel : UIScreenBase
     #endregion
 
     #region 4. EventHandlers
-
+    
     private void OnDestroy()
     {
-        _onDestroyPanel.OnNext(Unit.Default);
-        _onDestroyPanel.OnCompleted();
-        _onDestroyPanel.Dispose();
+        //
     }
 
     #endregion
 
     #region 5. Methods
+    
+    protected override void PrepareCloseScreen()
+    {
+        // TODO
+        // 이 RX가 필요한가?
+        
+        // _onDestroyPanel.OnNext(Unit.Default);
+        // _onDestroyPanel.OnCompleted();
+        // _onDestroyPanel.Dispose();
+    }
+
+    public override void CloseScreen()
+    {
+        base.CloseScreen();
+    }
 
     public void UpdateSiestaPoint(int point)
     {

@@ -71,6 +71,11 @@ public class UIAlarmPopup : UIPopupBase
         _confirmButton?.OnClick.AddListener(OnClickConfirmButton);
     }
 
+    protected override void PrepareCloseScreen()
+    {
+        //
+    }
+
     public void SetButtonText(ImmutableDictionary<EAlarmButtonType, float> immutableDictionary)
     {
         foreach (var widget in _alarmTimeButtons)

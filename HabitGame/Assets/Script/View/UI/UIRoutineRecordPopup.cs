@@ -114,6 +114,11 @@ public class UIRoutineRecordPopup : UIPopupBase
         _closeBtn.OnClick.AddListener(() => { _onCloseButtonClicked.OnNext(default); });
     }
 
+    protected override void PrepareCloseScreen()
+    {
+        //
+    }
+
     #endregion
 
     #region 4. Event Handlers

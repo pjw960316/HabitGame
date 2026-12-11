@@ -31,6 +31,11 @@ public class UIConfirmPopup : UIPopupBase
         _confirmButton.OnClick.AddListener(OnClickConfirmButton);
     }
 
+    protected override void PrepareCloseScreen()
+    {
+        //
+    }
+
     private void OnClickConfirmButton()
     {
         _onConfirmed.OnNext(Unit.Default);

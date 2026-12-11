@@ -51,6 +51,11 @@ public class UIRoutineCheckPopup : UIPopupBase
         _confirmButton.OnClick.AddListener(OnClickConfirmButton);
     }
 
+    protected override void PrepareCloseScreen()
+    {
+        //
+    }
+
     #endregion
 
 

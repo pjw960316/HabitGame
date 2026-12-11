@@ -48,8 +48,18 @@ public abstract class UIScreenBase : MonoBehaviour, IView
 
     public virtual void CloseScreen()
     {
+        PrepareCloseScreen();
+        
         Destroy(gameObject);
     }
+
+    // NOTE
+    // Destroy 예약이 걸리기 전 안전하게 
+    // 정리합시다
+    
+    // NOTE : 뭘 넣으면 좋을까?
+    // 바인딩 끊기?
+    protected abstract void PrepareCloseScreen();
 
     #endregion
 }

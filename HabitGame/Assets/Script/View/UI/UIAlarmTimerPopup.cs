@@ -42,6 +42,11 @@ public class UIAlarmTimerPopup : UIPopupBase
         _quitAlarmButton.OnClick.AddListener(OnClickQuitAlarmButton);
     }
 
+    protected override void PrepareCloseScreen()
+    {
+        //
+    }
+
     #endregion
 
     #region 4. EventHandlers
