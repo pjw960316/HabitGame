@@ -4,15 +4,14 @@ public abstract class UIScreenBase : MonoBehaviour, IView
 {
     #region 1. Fields
 
+    protected UIManager _uiManager;
     protected UIToastManager _uiToastManager;
     protected PresenterManager _presenterManager;
 
     #endregion
 
     #region 2. Properties
-
     //
-    
     #endregion
 
     #region 3. Constructor
@@ -28,6 +27,7 @@ public abstract class UIScreenBase : MonoBehaviour, IView
     
     protected virtual void Initialize()
     {
+        _uiManager = UIManager.Instance;
         _presenterManager = PresenterManager.Instance;
         _uiToastManager = UIToastManager.Instance;
     }

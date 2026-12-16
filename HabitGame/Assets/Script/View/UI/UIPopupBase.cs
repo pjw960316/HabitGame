@@ -1,4 +1,3 @@
-using System;
 using UniRx;
 
 public abstract class UIPopupBase : UIScreenBase
@@ -8,13 +7,11 @@ public abstract class UIPopupBase : UIScreenBase
     protected EPopupKey _ePopupKey;
 
     protected readonly CompositeDisposable _disposables = new();
-    private readonly Subject<Unit> _onCloseRequest = new();
 
     #endregion
 
     #region 2. Properties
 
-    public IObservable<Unit> OnCloseRequest => _onCloseRequest;
     public EPopupKey EPopupKey => _ePopupKey;
 
     #endregion
@@ -40,6 +37,8 @@ public abstract class UIPopupBase : UIScreenBase
         _disposables?.Dispose();
 
         base.CloseScreen();
+        
+        _uiManager.RemoveOpenedPopup(EPopupKey);
     }
 
     #endregion
