@@ -9,9 +9,6 @@
 
 // TODO
 // 추후에 Popup이 다른 Screen 들과 독특하게 다르다면 하위 타입을 만들어주자.
-
-// TODO
-// Disposable은 PresenterBase  vs  UIScreenPresenterBase
 public abstract class UIScreenPresenterBase : PresenterBase
 {
     #region 1. Fields
