@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Text;
 using Cysharp.Threading.Tasks;
 using Newtonsoft.Json;
@@ -40,8 +39,7 @@ public sealed class NotionManager : ManagerBase<NotionManager>
             return;
         }
 
-        var dateQuery = DateTime.Today.ToString("M'/'d", CultureInfo.InvariantCulture);
-        RequestNotionPage(dateQuery).Forget();
+        RequestNotionPage("\"12/17 (목)\"").Forget();
 #endif
     }
 
@@ -82,14 +80,6 @@ public sealed class NotionManager : ManagerBase<NotionManager>
         using (var request = UnityWebRequest.Post(NOTION_SEARCH_URL, requestJson, "application/json"))
         {
             request.timeout = 30;
-
-            // var byteData = Encoding.UTF8.GetBytes(requestJson);
-            // request.uploadHandler = new UploadHandlerRaw(byteData);
-            // request.downloadHandler = new DownloadHandlerBuffer();
-            //
-            // Debug.Log($"Original JSON: {requestJson}");
-            // Debug.Log($"Upload Bytes: {byteData.Length}");
-            // Debug.Log($"Upload JSON: {Encoding.UTF8.GetString(request.uploadHandler.data)}");
             
             request.SetRequestHeader("Authorization", $"Bearer {_notionToken}");
             request.SetRequestHeader("Notion-Version", "2026-03-11");
@@ -97,10 +87,14 @@ public sealed class NotionManager : ManagerBase<NotionManager>
 
             var operation = request.SendWebRequest();
 
-            await UniTask.WaitUntil(() => operation.isDone, cancellationToken: Application.exitCancellationToken);
+            await UniTask.WaitUntil(() => operation.isDone, 
+                cancellationToken: Application.exitCancellationToken);
 
+            // request.downloadHandler.text`는 노션이 보내준 답변 본문
             var responseJson = request.downloadHandler.text;
-            if (request.result == UnityWebRequest.Result.Success && JObject.Parse(responseJson)["results"] is JArray results)
+            
+            if (request.result == UnityWebRequest.Result.Success 
+                && JObject.Parse(responseJson)["results"] is JArray results)
             {
                 var searchLog = new StringBuilder();
                 searchLog.AppendLine($"[Notion] 이번 검색 응답 {results.Count}개");
