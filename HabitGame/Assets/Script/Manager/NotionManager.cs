@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Text;
 using Cysharp.Threading.Tasks;
 using Newtonsoft.Json;
@@ -33,6 +34,14 @@ public sealed class NotionManager : ManagerBase<NotionManager>
     {
 #if UNITY_EDITOR_WIN
         CheckNotionTokenEnvironmentVariable();
+        
+        if (string.IsNullOrWhiteSpace(_notionToken))
+        {
+            return;
+        }
+
+        var dateQuery = DateTime.Today.ToString("M'/'d", CultureInfo.InvariantCulture);
+        RequestNotionPage(dateQuery).Forget();
 #endif
     }
 
@@ -62,12 +71,15 @@ public sealed class NotionManager : ManagerBase<NotionManager>
 
     #region 5. Methods
 
-    private async UniTask<string> RequestNotionPage(string requestJson)
+    private async UniTask<string> RequestNotionPage(string requestQuery)
     {
-        using (var request = UnityWebRequest.Post(
-                   NOTION_SEARCH_URL,
-                   requestJson,
-                   "application/json"))
+        var requestJson = JsonConvert.SerializeObject(new
+        {
+            query = requestQuery,
+            filter = new { property = "object", value = "page" }
+        });
+
+        using (var request = UnityWebRequest.Post(NOTION_SEARCH_URL, requestJson, "application/json"))
         {
             request.timeout = 30;
 
@@ -88,71 +100,20 @@ public sealed class NotionManager : ManagerBase<NotionManager>
             await UniTask.WaitUntil(() => operation.isDone, cancellationToken: Application.exitCancellationToken);
 
             var responseJson = request.downloadHandler.text;
-            Debug.Log($"[Notion Page] HTTP {request.responseCode}\n{FormatJsonForLog(responseJson)}");
+            if (request.result == UnityWebRequest.Result.Success && JObject.Parse(responseJson)["results"] is JArray results)
+            {
+                var searchLog = new StringBuilder();
+                searchLog.AppendLine($"[Notion] 이번 검색 응답 {results.Count}개");
+                foreach (var page in results)
+                {
+                    searchLog.AppendLine($"페이지 ID {page["id"]?.Value<string>()}");
+                }
+
+                Debug.Log(searchLog.ToString());
+            }
 
             return responseJson;
         }
-    }
-
-    // TEST
-    // 정상적으로 쿼리 찾아지는 지 확인
-    private string FormatJsonForLog(string json)
-    {
-        if (string.IsNullOrWhiteSpace(json))
-        {
-            return json;
-        }
-
-        try
-        {
-            var response = JObject.Parse(json);
-
-            if (!(response["results"] is JArray results))
-            {
-                return json;
-            }
-
-            var summary = new StringBuilder();
-            summary.AppendLine($"검색 결과: {results.Count}개 (이번 응답 기준)");
-
-            for (var index = 0; index < results.Count; index++)
-            {
-                var page = results[index];
-                summary.AppendLine($"{index + 1}. 이름: {GetNotionPageTitle(page)} | ID: {page["id"]?.Value<string>()}");
-            }
-
-            return summary.ToString();
-        }
-        catch (JsonReaderException)
-        {
-            // JSON이 아닌 응답도 원문을 로그로 확인할 수 있게 한다.
-            return json;
-        }
-    }
-
-    private string GetNotionPageTitle(JToken page)
-    {
-        if (page["properties"] is JObject properties)
-        {
-            foreach (var property in properties.Properties())
-            {
-                if (property.Value["type"]?.Value<string>() != "title" || !(property.Value["title"] is JArray titleParts))
-                {
-                    continue;
-                }
-
-                var title = new StringBuilder();
-
-                foreach (var part in titleParts)
-                {
-                    title.Append(part["plain_text"]?.Value<string>() ?? part["text"]?["content"]?.Value<string>());
-                }
-
-                return title.Length > 0 ? title.ToString() : "(제목 없음)";
-            }
-        }
-
-        return "(제목 없음)";
     }
 
     #endregion
