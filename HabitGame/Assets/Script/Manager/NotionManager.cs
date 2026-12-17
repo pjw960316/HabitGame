@@ -31,30 +31,25 @@ public sealed class NotionManager : ManagerBase<NotionManager>
 
     public override void Initialize()
     {
-        // test : 일단 잠시 기능 없애기 -> 아직 미완성
-        return;
-        
-        InitializeNotionToken();
-        
-        RequestNotionUserAsync().Forget();
-
-        //test
-        var requestJson = "{\"query\":\"2026년 10월\",\"filter\":{\"property\":\"object\",\"value\":\"page\"}}";
-        RequestNotionPage(requestJson).Forget();
+#if UNITY_EDITOR_WIN
+        CheckNotionTokenEnvironmentVariable();
+#endif
     }
 
     // NOTE
     // Windows면 시스템 환경변수에 등록해야 합니다.
-    private void InitializeNotionToken()
+    // 발급 받은 노션 토큰을 환경 변수로 저장하기 때문에 이 과정이 Auth가 된다.
+    private void CheckNotionTokenEnvironmentVariable()
     {
         _notionToken = Environment.GetEnvironmentVariable("NotionToken", EnvironmentVariableTarget.User);
-        
-        if(_notionToken == null)
+
+        if (string.IsNullOrWhiteSpace(_notionToken))
         {
+            Debug.LogWarning("[Notion] Windows 사용자 환경 변수 NotionToken이 비어 있습니다.");
             return;
-            
-            throw new NullReferenceException("NotionToken is null");
         }
+
+        Debug.Log("[Notion] Windows 사용자 환경 변수 NotionToken을 확인했습니다.");
     }
 
     #endregion
@@ -66,36 +61,6 @@ public sealed class NotionManager : ManagerBase<NotionManager>
     #endregion
 
     #region 5. Methods
-
-    private async UniTask<string> RequestNotionUserAsync()
-    {
-        using (var request = UnityWebRequest.Get(NOTION_CURRENT_USER_URL))
-        {
-            request.timeout = 30;
-            
-            request.SetRequestHeader("Authorization", $"Bearer {_notionToken}");
-            request.SetRequestHeader("Notion-Version", "2026-03-11");
-            request.SetRequestHeader("Accept", "application/json");
-
-            var operation = request.SendWebRequest();
-
-            await UniTask.WaitUntil(() => operation.isDone, cancellationToken: Application.exitCancellationToken);
-
-            var responseJson = request.downloadHandler.text;
-
-            if (request.result == UnityWebRequest.Result.Success)
-            {
-                Debug.Log($"[Notion] HTTP {request.responseCode}\n{responseJson}");
-            }
-            else
-            {
-                Debug.LogError($"[Notion] HTTP {request.responseCode} | {request.error}\n{responseJson}");
-            }
-
-            // 실패 응답도 원본 JSON을 반환하여 관찰할 수 있게 한다.
-            return responseJson;
-        }
-    }
 
     private async UniTask<string> RequestNotionPage(string requestJson)
     {
