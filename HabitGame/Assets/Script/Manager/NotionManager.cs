@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using Cysharp.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -43,8 +44,8 @@ public sealed class NotionManager : ManagerBase<NotionManager>
             return;
         }
 
-        var requestJson = GetMonthlyPlanRequestJson(DateTime.Today);
-        RequestNotionPageID(requestJson).Forget();
+        var query = GetMonthlyPlanRequestJson(DateTime.Today);
+        RequestNotionPageID(query).Forget();
 #endif
     }
 
@@ -74,12 +75,15 @@ public sealed class NotionManager : ManagerBase<NotionManager>
 
     #region 5. Methods
 
-    private async UniTask<List<string>> RequestNotionPageID(string requestJson)
+    // WARNING
+    // 반드시 한 개의 페이지가 나와야한다.
+    // 하지만 알맞은 query의 페이지를 찾아도. 하위 페이지까지 가져온다.
+    // 그러므로 내부에서 추가적인 검증 호출을 통해 한 개만 페이지를 가져오도록 해야 한다.
+    private async UniTask<string> RequestNotionPageID(string query)
     {
-        var pageIds = new List<string>();
+        var PageList = new List<string>();
 
-        using (var request = UnityWebRequest.Post(
-                   NOTION_SEARCH_URL, requestJson, "application/json"))
+        using (var request = UnityWebRequest.Post(NOTION_SEARCH_URL, query, "application/json"))
         {
             request.timeout = 30;
             
@@ -108,13 +112,72 @@ public sealed class NotionManager : ManagerBase<NotionManager>
                     var pageId = page["id"]?.Value<string>();
                     if (page["object"]?.Value<string>() == "page" && !string.IsNullOrEmpty(pageId))
                     {
-                        pageIds.Add(pageId);
+                        PageList.Add(pageId);
                     }
+                }
+
+#if UNITY_EDITOR_WIN
+                // LogTestPageIDs(PageList);
+#endif
+
+                if (PageList.Count == 1)
+                {
+                    return PageList.FirstOrDefault();
+                }
+
+                if (PageList.Count > 1)
+                {
+                    var expectedTitle = JObject.Parse(query).Value<string>("query")?.Trim('"');
+                    var ret = GetExactNotionPageID(results, expectedTitle);
+                    
+                    //test
+                    Debug.Log(ret);
+
+                    return ret;
                 }
             }
 
-            return pageIds;
+            return null;
         }
+    }
+
+    // TODO
+    // 한 번 검토.
+    private string GetExactNotionPageID(JArray results, string expectedTitle)
+    {
+        if (string.IsNullOrEmpty(expectedTitle))
+        {
+            return null;
+        }
+
+        string matchedPageId = null;
+        foreach (var page in results)
+        {
+            var pageId = page["id"]?.Value<string>();
+            if (page["object"]?.Value<string>() != "page" || string.IsNullOrEmpty(pageId) || page["properties"] is not JObject properties)
+            {
+                continue;
+            }
+
+            var titleProperty = properties.Properties().FirstOrDefault(property => property.Value["type"]?.Value<string>() == "title");
+            if (titleProperty?.Value["title"] is not JArray titleParts)
+            {
+                continue;
+            }
+
+            var title = string.Concat(titleParts.Select(part => part["plain_text"]?.Value<string>()));
+            if (string.Equals(title, expectedTitle, StringComparison.Ordinal))
+            {
+                if (matchedPageId != null)
+                {
+                    return null;
+                }
+
+                matchedPageId = pageId;
+            }
+        }
+
+        return matchedPageId;
     }
     #endregion
 
@@ -143,6 +206,23 @@ public sealed class NotionManager : ManagerBase<NotionManager>
             query = $"\"{query}\""
         });
     }
+
+    #endregion
+
+    #region 7. Test Methods
+
+#if UNITY_EDITOR_WIN
+    private static void LogTestPageIDs(List<string> PageList)
+    {
+        if (PageList == null)
+        {
+            Debug.LogWarning("[Notion Test] 페이지 ID 요청에 실패했습니다.");
+            return;
+        }
+
+        Debug.Log(string.Join("\n", PageList));
+    }
+#endif
 
     #endregion
 }
