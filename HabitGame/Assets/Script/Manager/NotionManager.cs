@@ -1,11 +1,15 @@
 using System;
-using System.Text;
+using System.Collections.Generic;
+using System.Globalization;
 using Cysharp.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.Networking;
 
+// NOTE : 책임
+// 1. 쿼리를 만든다. -> 쿼리에 맞는 노션 페이지에 접근한다.
+// 2. 접근한 노션 페이지에서 필요한 정보를 읽는다 (string)
 public sealed class NotionManager : ManagerBase<NotionManager>
 {
     #region 1. Fields
@@ -32,21 +36,22 @@ public sealed class NotionManager : ManagerBase<NotionManager>
     public override void Initialize()
     {
 #if UNITY_EDITOR_WIN
-        CheckNotionTokenEnvironmentVariable();
+        CheckNotionAuth();
         
         if (string.IsNullOrWhiteSpace(_notionToken))
         {
             return;
         }
 
-        RequestNotionPage("\"12/17 (목)\"").Forget();
+        var requestJson = GetMonthlyPlanRequestJson(DateTime.Today);
+        RequestNotionPageID(requestJson).Forget();
 #endif
     }
 
     // NOTE
     // Windows면 시스템 환경변수에 등록해야 합니다.
     // 발급 받은 노션 토큰을 환경 변수로 저장하기 때문에 이 과정이 Auth가 된다.
-    private void CheckNotionTokenEnvironmentVariable()
+    private void CheckNotionAuth()
     {
         _notionToken = Environment.GetEnvironmentVariable("NotionToken", EnvironmentVariableTarget.User);
 
@@ -69,15 +74,12 @@ public sealed class NotionManager : ManagerBase<NotionManager>
 
     #region 5. Methods
 
-    private async UniTask<string> RequestNotionPage(string requestQuery)
+    private async UniTask<List<string>> RequestNotionPageID(string requestJson)
     {
-        var requestJson = JsonConvert.SerializeObject(new
-        {
-            query = requestQuery,
-            filter = new { property = "object", value = "page" }
-        });
+        var pageIds = new List<string>();
 
-        using (var request = UnityWebRequest.Post(NOTION_SEARCH_URL, requestJson, "application/json"))
+        using (var request = UnityWebRequest.Post(
+                   NOTION_SEARCH_URL, requestJson, "application/json"))
         {
             request.timeout = 30;
             
@@ -90,24 +92,56 @@ public sealed class NotionManager : ManagerBase<NotionManager>
             await UniTask.WaitUntil(() => operation.isDone, 
                 cancellationToken: Application.exitCancellationToken);
 
+            if (request.result != UnityWebRequest.Result.Success)
+            {
+                return null;
+            }
+
+            // NOTE
             // request.downloadHandler.text`는 노션이 보내준 답변 본문
             var responseJson = request.downloadHandler.text;
             
-            if (request.result == UnityWebRequest.Result.Success 
-                && JObject.Parse(responseJson)["results"] is JArray results)
+            if (JObject.Parse(responseJson)["results"] is JArray results)
             {
-                var searchLog = new StringBuilder();
-                searchLog.AppendLine($"[Notion] 이번 검색 응답 {results.Count}개");
                 foreach (var page in results)
                 {
-                    searchLog.AppendLine($"페이지 ID {page["id"]?.Value<string>()}");
+                    var pageId = page["id"]?.Value<string>();
+                    if (page["object"]?.Value<string>() == "page" && !string.IsNullOrEmpty(pageId))
+                    {
+                        pageIds.Add(pageId);
+                    }
                 }
-
-                Debug.Log(searchLog.ToString());
             }
 
-            return responseJson;
+            return pageIds;
         }
+    }
+    #endregion
+
+    #region 6. Query Methods
+
+    private string GetMonthlyPlanRequestJson(DateTime date)
+    {
+        var title = date.ToString("yyyy'년' M'월'", CultureInfo.InvariantCulture);
+        var request = new JObject
+        {
+            ["query"] = $"\"{title}\""
+        };
+        return request.ToString(Formatting.None);
+    }
+
+    private string GetDailyPlanRequestJson(DateTime date)
+    {
+        var query = date.ToString("M'/'d (ddd)", CultureInfo.GetCultureInfo("ko-KR"));
+        return CreatePageSearchRequestJson(query);
+    }
+
+    private string CreatePageSearchRequestJson(string query)
+    {
+        return JsonConvert.SerializeObject(new
+        {
+            query = $"\"{query}\""
+        });
     }
 
     #endregion
