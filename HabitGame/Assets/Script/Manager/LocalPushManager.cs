@@ -114,6 +114,8 @@ public sealed class LocalPushManager : ManagerBase<LocalPushManager>
         }
     }
     
+    // NOTE
+    // 의심점이 있지만 체크 완료  ->  Test Code?
     private DateTime GetWaterNotificationTime()
     {
         var now = DateTime.Now;
