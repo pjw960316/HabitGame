@@ -81,8 +81,17 @@ public sealed class NotionManager : ManagerBase<NotionManager>
     // 그러므로 내부에서 추가적인 검증 호출을 통해 한 개만 페이지를 가져오도록 해야 한다.
     private async UniTask<string> RequestNotionPageID(string query)
     {
-        var PageList = new List<string>();
+        var responseJson = await RequestNotionSearchJson(query);
+        if (responseJson == null)
+        {
+            return null;
+        }
 
+        return ParseNotionPageID(responseJson, query);
+    }
+
+    private async UniTask<string> RequestNotionSearchJson(string query)
+    {
         using (var request = UnityWebRequest.Post(NOTION_SEARCH_URL, query, "application/json"))
         {
             request.timeout = 30;
@@ -103,42 +112,46 @@ public sealed class NotionManager : ManagerBase<NotionManager>
 
             // NOTE
             // request.downloadHandler.text`는 노션이 보내준 답변 본문
-            var responseJson = request.downloadHandler.text;
-            
-            if (JObject.Parse(responseJson)["results"] is JArray results)
+            return request.downloadHandler.text;
+        }
+    }
+
+    private string ParseNotionPageID(string responseJson, string query)
+    {
+        var pageIds = new List<string>();
+
+        if (JObject.Parse(responseJson)["results"] is JArray results)
+        {
+            foreach (var page in results)
             {
-                foreach (var page in results)
+                var pageId = page["id"]?.Value<string>();
+                if (page["object"]?.Value<string>() == "page" && !string.IsNullOrEmpty(pageId))
                 {
-                    var pageId = page["id"]?.Value<string>();
-                    if (page["object"]?.Value<string>() == "page" && !string.IsNullOrEmpty(pageId))
-                    {
-                        PageList.Add(pageId);
-                    }
-                }
-
-#if UNITY_EDITOR_WIN
-                // LogTestPageIDs(PageList);
-#endif
-
-                if (PageList.Count == 1)
-                {
-                    return PageList.FirstOrDefault();
-                }
-
-                if (PageList.Count > 1)
-                {
-                    var expectedTitle = JObject.Parse(query).Value<string>("query")?.Trim('"');
-                    var ret = GetExactNotionPageID(results, expectedTitle);
-                    
-                    //test
-                    Debug.Log(ret);
-
-                    return ret;
+                    pageIds.Add(pageId);
                 }
             }
 
-            return null;
+            if (pageIds.Count == 1)
+            {
+                var pageId = pageIds[0];
+                
+                LogTestPageID(pageIds.Count, pageId);
+                
+                return pageId;
+            }
+
+            if (pageIds.Count > 1)
+            {
+                var expectedTitle = JObject.Parse(query).Value<string>("query")?.Trim('"');
+                var pageId = GetExactNotionPageID(results, expectedTitle);
+                
+                LogTestPageID(pageIds.Count, pageId);
+                
+                return pageId;
+            }
         }
+
+        return null;
     }
 
     // TODO
@@ -210,6 +223,12 @@ public sealed class NotionManager : ManagerBase<NotionManager>
     #endregion
 
     #region 7. Test Methods
+
+    [System.Diagnostics.Conditional("UNITY_EDITOR_WIN")]
+    private static void LogTestPageID(int candidateCount, string pageId)
+    {
+        Debug.Log($"[Notion Test] 후보 {candidateCount}개, 최종 페이지 ID: {pageId ?? "null (일치하는 페이지를 하나로 확정할 수 없음)"}");
+    }
 
 #if UNITY_EDITOR_WIN
     private static void LogTestPageIDs(List<string> PageList)
