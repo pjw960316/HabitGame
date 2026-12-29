@@ -237,7 +237,7 @@ public sealed class NotionManager : ManagerBase<NotionManager>
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
     private static void LogTestPageID(int candidateCount, string pageId)
     {
-        var result = string.IsNullOrEmpty(pageId) ? "일치하는 페이지를 하나로 확정할 수 없음" : $"페이지 1개 추출 성공\n최종 페이지 ID: {pageId}";
+        var result = string.IsNullOrEmpty(pageId) ? "일치하는 페이지를 하나로 확정할 수 없음" : $"최종 페이지 ID: {pageId}";
         Debug.Log($"[Notion Test] 후보 {candidateCount}개\n{result}");
     }
 
