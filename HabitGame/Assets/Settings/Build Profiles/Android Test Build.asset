@@ -22,6 +22,7 @@ MonoBehaviour:
   m_Scenes: []
   m_ScriptingDefines:
   - ANDROID_TEST_MODE
+  - GLOBAL_TEST_MODE
   m_PlayerSettingsYaml:
     m_Settings: []
   references:
