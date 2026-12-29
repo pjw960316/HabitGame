@@ -19,7 +19,7 @@ public static class BuildVersionHelper
     [MenuItem("Build/Log Current Version", false, 0)]
     public static void LogCurrentVersion()
     {
-        LogBundleVersion();
+        LogBundleVersion(GetCurrentBundleVersion());
     }
 
     [MenuItem("Build/Update Major Version", false, 10)]
@@ -106,9 +106,9 @@ public static class BuildVersionHelper
     #region 4. Test Methods
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private static void LogBundleVersion()
+    private static void LogBundleVersion(string currentBundleVersion)
     {
-        Debug.Log($"Current Patch Version: {GetCurrentBundleVersion()}");
+        Debug.Log($"Current Patch Version: {currentBundleVersion}");
     }
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]

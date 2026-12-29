@@ -181,7 +181,7 @@ public sealed class FieldObjectAnimalSpawner : MonoBehaviour
                 if (!_spawnPositionProvider.TryGetSpawnPositionAndRotation(
                         currentSpawnPositionIndex, out var position, out var rotation))
                 {
-                    LogMissingSpawnPosition(currentSpawnPositionIndex);
+                    LogMissingSpawnPosition(currentSpawnPositionIndex, this);
                     {
                         continue;
                     }
@@ -197,9 +197,9 @@ public sealed class FieldObjectAnimalSpawner : MonoBehaviour
     #region 6. Test Methods
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogMissingSpawnPosition(int currentSpawnPositionIndex)
+    private static void LogMissingSpawnPosition(int currentSpawnPositionIndex, UnityEngine.Object context)
     {
-        Debug.LogWarning($"Spawn position or rotation at index {currentSpawnPositionIndex} is not set.", this);
+        Debug.LogWarning($"Spawn position or rotation at index {currentSpawnPositionIndex} is not set.", context);
     }
 
     #endregion

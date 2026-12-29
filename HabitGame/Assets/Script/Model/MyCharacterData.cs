@@ -243,13 +243,13 @@ public class MyCharacterData
     #region 6. Test Methods
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogMissingRecordDate(string recordType)
+    private static void LogMissingRecordDate(string recordType)
     {
         Debug.LogWarning($"{recordType}의 Date가 비어 있어 기록을 건너뜁니다. 저장 XML의 <Date> 태그를 확인하세요. 구형 <Key> 데이터는 자동 복구되지 않습니다.");
     }
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogDefaultRoutineRecord(string key)
+    private static void LogDefaultRoutineRecord(string key)
     {
         Debug.LogWarning($"Key가 없어서 \nkey가 {key}인 default routineRecord를 \nDictionary에 추가했다.");
     }
@@ -257,7 +257,13 @@ public class MyCharacterData
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
     public void LogSiestaTimeRecordList()
     {
-        foreach (var siestaTimeRecord in SiestaTimeRecordList)
+        LogSiestaTimeRecords(SiestaTimeRecordList);
+    }
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private static void LogSiestaTimeRecords(List<SiestaTimeRecordData> records)
+    {
+        foreach (var siestaTimeRecord in records)
         {
             Debug.Log($"낮잠 기록 날짜: {siestaTimeRecord.Date}, 낮잠 시간: {siestaTimeRecord.TotalSiestaMinutes}분");
         }

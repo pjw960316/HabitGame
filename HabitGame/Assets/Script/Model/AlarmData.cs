@@ -114,7 +114,7 @@ public class AlarmData : ScriptableObject, IModel
     #region 6. Test Methods
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogMissingAudioClip(EAlarmButtonType buttonType)
+    private static void LogMissingAudioClip(EAlarmButtonType buttonType)
     {
         Debug.LogWarning($"{buttonType}의 AudioClip이 없거나 파괴되어 경로 생성을 건너뜁니다.");
     }

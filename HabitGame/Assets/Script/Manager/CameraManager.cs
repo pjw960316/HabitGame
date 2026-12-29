@@ -119,19 +119,19 @@ public class CameraManager : ManagerBase<CameraManager>, IHasController<CameraCo
     #region 7. Test Methods
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogMissingCameraController()
+    private static void LogMissingCameraController()
     {
         Debug.LogError("CameraController is not set.");
     }
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogUnregisteredCameraController()
+    private static void LogUnregisteredCameraController()
     {
         Debug.LogError("CameraController is not registered.");
     }
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogMissingRandomSparrow()
+    private static void LogMissingRandomSparrow()
     {
         Debug.LogError("randomSparrow is not Selected.");
     }

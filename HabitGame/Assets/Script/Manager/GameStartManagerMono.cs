@@ -263,33 +263,33 @@ public class GameStartManagerMono : MonoBehaviour
     #region 7. Test Methods
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogScriptableObjectsRegistered(int scriptableObjectCount)
+    private static void LogScriptableObjectsRegistered(int scriptableObjectCount)
     {
         Debug.Log($"{scriptableObjectCount}개의 ScriptableObject가 Model로 _modelList에 추가되었습니다.");
     }
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogXmlRegistered(int count)
+    private static void LogXmlRegistered(int count)
     {
         Debug.Log($"{count}개의 xml이 Model로 _modelList에 추가되었습니다.");
     }
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogSceneChange()
+    private static void LogSceneChange()
     {
         Debug.Log("Scene Change");
     }
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogAudioClipLoaded(string relativePath, AudioClip memoryLoadedAudioClip)
+    private static void LogAudioClipLoaded(string relativePath, AudioClip memoryLoadedAudioClip)
     {
         Debug.Log($"{relativePath}의 음원 파일 {memoryLoadedAudioClip?.name}이 비동기로 로드 되었습니다");
     }
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void PrintManagers()
+    private static void PrintManagers(List<IManager> managers)
     {
-        foreach (var manager in _managerList)
+        foreach (var manager in managers)
         {
             Debug.Log(manager);
         }

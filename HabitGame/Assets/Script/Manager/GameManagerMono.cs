@@ -54,7 +54,7 @@ public class GameManagerMono : MonoBehaviour
     // 현재는 임식 코드임.
     private void OnApplicationPause(bool pauseStatus)
     {
-        LogApplicationPause(pauseStatus);
+        LogApplicationPause(pauseStatus, this);
         MyCharacterManager.Instance.UpdateXmlData();
     }
 
@@ -90,9 +90,9 @@ public class GameManagerMono : MonoBehaviour
     #region 6. Test Methods
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogApplicationPause(bool pauseStatus)
+    private static void LogApplicationPause(bool pauseStatus, UnityEngine.Object context)
     {
-        Debug.Log($"[{nameof(GameManagerMono)}] OnApplicationPause({pauseStatus})", this);
+        Debug.Log($"[{nameof(GameManagerMono)}] OnApplicationPause({pauseStatus})", context);
     }
 
     #endregion

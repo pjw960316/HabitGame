@@ -97,7 +97,7 @@ public sealed class FieldObjectPlayer : FieldObjectBase
     {
         if (_fieldObjectAnimator == null)
         {
-            LogMissingAnimator();
+            LogMissingAnimator(name);
             return;
         }
 
@@ -109,9 +109,9 @@ public sealed class FieldObjectPlayer : FieldObjectBase
     #region 6. Test Methods
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogMissingAnimator()
+    private static void LogMissingAnimator(string objectName)
     {
-        Debug.LogWarning($"{name} has no FieldObjectAnimator. Animation change skipped.");
+        Debug.LogWarning($"{objectName} has no FieldObjectAnimator. Animation change skipped.");
     }
 
     #endregion

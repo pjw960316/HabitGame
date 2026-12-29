@@ -83,7 +83,7 @@ public class InputManager : ManagerBase<InputManager>, IHasController<InputContr
     #region 6. Test Methods
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogMissingInputController()
+    private static void LogMissingInputController()
     {
         Debug.LogError("inputController is not set.");
     }

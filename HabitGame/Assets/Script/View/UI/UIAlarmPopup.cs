@@ -152,7 +152,7 @@ public class UIAlarmPopup : UIPopupBase
     #region 6. Test Methods
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogMissingAlarmButtonText(EAlarmButtonType buttonType)
+    private static void LogMissingAlarmButtonText(EAlarmButtonType buttonType)
     {
         Debug.Log($"{buttonType} 의 알람 버튼의 텍스트가 세팅되지 않았습니다.");
     }

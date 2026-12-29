@@ -188,19 +188,19 @@ public class CameraController : ControllerBase
     #region 6. Test Methods
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogCloseUpTarget(Transform targetTransform)
+    private static void LogCloseUpTarget(Transform targetTransform)
     {
         Debug.Log($"CloseUp Cam + {targetTransform.name}");
     }
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogSkyTarget(Transform playerTransform)
+    private static void LogSkyTarget(Transform playerTransform)
     {
         Debug.Log($"SkyCam + {playerTransform.name}");
     }
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
-    private void LogMissingTarget()
+    private static void LogMissingTarget()
     {
         Debug.LogError("Target Transform is not set.");
     }
