@@ -181,9 +181,7 @@ public sealed class FieldObjectAnimalSpawner : MonoBehaviour
                 if (!_spawnPositionProvider.TryGetSpawnPositionAndRotation(
                         currentSpawnPositionIndex, out var position, out var rotation))
                 {
-                    Debug.LogWarning(
-                        $"Spawn position or rotation at index {currentSpawnPositionIndex} is not set.",
-                        this);
+                    LogMissingSpawnPosition(currentSpawnPositionIndex);
                     {
                         continue;
                     }
@@ -192,6 +190,16 @@ public sealed class FieldObjectAnimalSpawner : MonoBehaviour
                 Instantiate(animalPrefab, position, Quaternion.Euler(rotation));
             }
         }
+    }
+
+    #endregion
+
+    #region 6. Test Methods
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogMissingSpawnPosition(int currentSpawnPositionIndex)
+    {
+        Debug.LogWarning($"Spawn position or rotation at index {currentSpawnPositionIndex} is not set.", this);
     }
 
     #endregion

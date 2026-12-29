@@ -131,7 +131,7 @@ public class CameraController : ControllerBase
 
     public void FollowTargetWithCloseUpCam(Transform targetTransform)
     {
-        Debug.Log($"CloseUp Cam + {targetTransform.name}");
+        LogCloseUpTarget(targetTransform);
         
         FollowTarget(
             targetTransform,
@@ -142,7 +142,7 @@ public class CameraController : ControllerBase
 
     public void FollowPlayerWithSkyCam(Transform playerTransform)
     {
-        Debug.Log($"SkyCam + {playerTransform.name}");
+        LogSkyTarget(playerTransform);
         
         FollowTarget(
             playerTransform,
@@ -159,7 +159,7 @@ public class CameraController : ControllerBase
     {
         if (targetTransform == null)
         {
-            Debug.LogError("Target Transform is not set.");
+            LogMissingTarget();
             return;
         }
 
@@ -183,5 +183,27 @@ public class CameraController : ControllerBase
         return _mainCamera.ScreenPointToRay(pos);
     }
     
+    #endregion
+
+    #region 6. Test Methods
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogCloseUpTarget(Transform targetTransform)
+    {
+        Debug.Log($"CloseUp Cam + {targetTransform.name}");
+    }
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogSkyTarget(Transform playerTransform)
+    {
+        Debug.Log($"SkyCam + {playerTransform.name}");
+    }
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogMissingTarget()
+    {
+        Debug.LogError("Target Transform is not set.");
+    }
+
     #endregion
 }

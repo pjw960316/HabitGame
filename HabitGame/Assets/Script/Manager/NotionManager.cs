@@ -58,11 +58,11 @@ public sealed class NotionManager : ManagerBase<NotionManager>
 
         if (string.IsNullOrWhiteSpace(_notionToken))
         {
-            Debug.LogWarning("[Notion] Windows 사용자 환경 변수 NotionToken이 비어 있습니다.");
+            LogMissingNotionToken();
             return;
         }
 
-        Debug.Log("[Notion] Windows 사용자 환경 변수 NotionToken을 확인했습니다.");
+        LogNotionTokenFound();
     }
 
     #endregion
@@ -224,14 +224,26 @@ public sealed class NotionManager : ManagerBase<NotionManager>
 
     #region 7. Test Methods
 
-    [System.Diagnostics.Conditional("UNITY_EDITOR_WIN")]
-    private static void LogTestPageID(int candidateCount, string pageId)
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogMissingNotionToken()
+    {
+        Debug.LogWarning("[Notion] Windows 사용자 환경 변수 NotionToken이 비어 있습니다.");
+    }
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogNotionTokenFound()
+    {
+        Debug.Log("[Notion] Windows 사용자 환경 변수 NotionToken을 확인했습니다.");
+    }
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogTestPageID(int candidateCount, string pageId)
     {
         Debug.Log($"[Notion Test] 후보 {candidateCount}개, 최종 페이지 ID: {pageId ?? "null (일치하는 페이지를 하나로 확정할 수 없음)"}");
     }
 
-#if UNITY_EDITOR_WIN
-    private static void LogTestPageIDs(List<string> PageList)
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogTestPageIDs(List<string> PageList)
     {
         if (PageList == null)
         {
@@ -241,7 +253,6 @@ public sealed class NotionManager : ManagerBase<NotionManager>
 
         Debug.Log(string.Join("\n", PageList));
     }
-#endif
 
     #endregion
 }

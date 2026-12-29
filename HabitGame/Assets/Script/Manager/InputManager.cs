@@ -48,7 +48,7 @@ public class InputManager : ManagerBase<InputManager>, IHasController<InputContr
     {
         if (inputController == null)
         {
-            Debug.LogError("inputController is not set.");
+            LogMissingInputController();
             return;
         }
         
@@ -76,6 +76,16 @@ public class InputManager : ManagerBase<InputManager>, IHasController<InputContr
     public void UpdateMoveVector(Vector2 vector)
     {
         _moveVectorProperty.Value = vector;
+    }
+
+    #endregion
+
+    #region 6. Test Methods
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogMissingInputController()
+    {
+        Debug.LogError("inputController is not set.");
     }
 
     #endregion

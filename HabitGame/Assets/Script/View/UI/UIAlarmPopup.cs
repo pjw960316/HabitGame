@@ -86,7 +86,7 @@ public class UIAlarmPopup : UIPopupBase
             }
             else
             {
-                Debug.Log($"{widget.AlarmButtonType} 의 알람 버튼의 텍스트가 세팅되지 않았습니다.");
+                LogMissingAlarmButtonText(widget.AlarmButtonType);
             }
         }
     }
@@ -145,6 +145,16 @@ public class UIAlarmPopup : UIPopupBase
                 widget.UpdateAlarmButton(true);
             }
         }
+    }
+
+    #endregion
+
+    #region 6. Test Methods
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogMissingAlarmButtonText(EAlarmButtonType buttonType)
+    {
+        Debug.Log($"{buttonType} 의 알람 버튼의 텍스트가 세팅되지 않았습니다.");
     }
 
     #endregion

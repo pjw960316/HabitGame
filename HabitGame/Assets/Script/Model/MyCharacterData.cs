@@ -137,8 +137,7 @@ public class MyCharacterData
     {
         if (string.IsNullOrWhiteSpace(date))
         {
-            Debug.LogWarning(
-                $"{recordType}의 Date가 비어 있어 기록을 건너뜁니다. 저장 XML의 <Date> 태그를 확인하세요. 구형 <Key> 데이터는 자동 복구되지 않습니다.");
+            LogMissingRecordDate(recordType);
             return false;
         }
 
@@ -176,7 +175,7 @@ public class MyCharacterData
         {
             // NOTE
             // 없으면 default 생성
-            Debug.LogWarning($"Key가 없어서 \nkey가 {key}인 default routineRecord를 \nDictionary에 추가했다.");
+            LogDefaultRoutineRecord(key);
 
             todayRoutineRecordList = new List<bool> { false, false, false, false };
             _routineRecordDictionary.Add(key, todayRoutineRecordList);
@@ -239,6 +238,23 @@ public class MyCharacterData
         _siestaTimeRecordDictionary[key] = totalSiestaMinutes;
     }
 
+    #endregion
+
+    #region 6. Test Methods
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogMissingRecordDate(string recordType)
+    {
+        Debug.LogWarning($"{recordType}의 Date가 비어 있어 기록을 건너뜁니다. 저장 XML의 <Date> 태그를 확인하세요. 구형 <Key> 데이터는 자동 복구되지 않습니다.");
+    }
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogDefaultRoutineRecord(string key)
+    {
+        Debug.LogWarning($"Key가 없어서 \nkey가 {key}인 default routineRecord를 \nDictionary에 추가했다.");
+    }
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
     public void LogSiestaTimeRecordList()
     {
         foreach (var siestaTimeRecord in SiestaTimeRecordList)

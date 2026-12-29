@@ -130,7 +130,7 @@ private FieldObjectAnimator _fieldObjectAnimator;
     {
         if (_fieldObjectAnimator == null)
         {
-            Debug.LogWarning($"{name} has no FieldObjectAnimator. Animation change skipped.");
+            LogMissingAnimator();
             return;
         }
 
@@ -187,6 +187,16 @@ private FieldObjectAnimator _fieldObjectAnimator;
     private void UpdateAnimalMovement()
     {
         _animalWalkMovement = FieldObjectTransform.forward * (_animalSpeed * Time.fixedDeltaTime);
+    }
+
+    #endregion
+
+    #region 6. Test Methods
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogMissingAnimator()
+    {
+        Debug.LogWarning($"{name} has no FieldObjectAnimator. Animation change skipped.");
     }
 
     #endregion

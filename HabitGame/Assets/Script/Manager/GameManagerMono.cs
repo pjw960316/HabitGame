@@ -54,9 +54,7 @@ public class GameManagerMono : MonoBehaviour
     // 현재는 임식 코드임.
     private void OnApplicationPause(bool pauseStatus)
     {
-#if DEVELOPMENT_BUILD
-        Debug.Log($"[{nameof(GameManagerMono)}] OnApplicationPause({pauseStatus})", this);
-#endif
+        LogApplicationPause(pauseStatus);
         MyCharacterManager.Instance.UpdateXmlData();
     }
 
@@ -87,5 +85,15 @@ public class GameManagerMono : MonoBehaviour
         throw new KeyNotFoundException($"Manager not found: {typeof(TManager)}");
     }
     
+    #endregion
+
+    #region 6. Test Methods
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogApplicationPause(bool pauseStatus)
+    {
+        Debug.Log($"[{nameof(GameManagerMono)}] OnApplicationPause({pauseStatus})", this);
+    }
+
     #endregion
 }

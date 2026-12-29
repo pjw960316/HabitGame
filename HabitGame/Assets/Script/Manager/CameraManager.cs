@@ -58,7 +58,7 @@ public class CameraManager : ManagerBase<CameraManager>, IHasController<CameraCo
     {
         if (cameraController == null)
         {
-            Debug.LogError("CameraController is not set.");
+            LogMissingCameraController();
             return;
         }
         
@@ -77,7 +77,7 @@ public class CameraManager : ManagerBase<CameraManager>, IHasController<CameraCo
     {
         if (_cameraController == null)
         {
-            Debug.LogError("CameraController is not registered.");
+            LogUnregisteredCameraController();
             return;
         }
 
@@ -85,7 +85,7 @@ public class CameraManager : ManagerBase<CameraManager>, IHasController<CameraCo
 
         if (randomSparrow == null)
         {
-            Debug.LogError("randomSparrow is not Selected.");
+            LogMissingRandomSparrow();
             return;
         }
         
@@ -96,7 +96,7 @@ public class CameraManager : ManagerBase<CameraManager>, IHasController<CameraCo
     {
         if (_cameraController == null)
         {
-            Debug.LogError("CameraController is not registered.");
+            LogUnregisteredCameraController();
             return;
         }
 
@@ -107,11 +107,33 @@ public class CameraManager : ManagerBase<CameraManager>, IHasController<CameraCo
     {
         if (_cameraController == null)
         {
-            Debug.LogError("CameraController is not registered.");
+            LogUnregisteredCameraController();
             return default;
         }
 
         return _cameraController.GetRay(pos);
+    }
+
+    #endregion
+
+    #region 7. Test Methods
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogMissingCameraController()
+    {
+        Debug.LogError("CameraController is not set.");
+    }
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogUnregisteredCameraController()
+    {
+        Debug.LogError("CameraController is not registered.");
+    }
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogMissingRandomSparrow()
+    {
+        Debug.LogError("randomSparrow is not Selected.");
     }
 
     #endregion

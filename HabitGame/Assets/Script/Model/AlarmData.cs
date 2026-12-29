@@ -54,7 +54,7 @@ public class AlarmData : ScriptableObject, IModel
         {
             if (audioClip.Value == null)
             {
-                Debug.LogWarning($"{audioClip.Key}의 AudioClip이 없거나 파괴되어 경로 생성을 건너뜁니다.");
+                LogMissingAudioClip(audioClip.Key);
                 continue;
             }
 
@@ -107,6 +107,16 @@ public class AlarmData : ScriptableObject, IModel
     public void RestoreAudioClipAndPlayTimeToDefault()
     {
         InitializeAudioClipAndPlayTimeToDefault();
+    }
+
+    #endregion
+
+    #region 6. Test Methods
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogMissingAudioClip(EAlarmButtonType buttonType)
+    {
+        Debug.LogWarning($"{buttonType}의 AudioClip이 없거나 파괴되어 경로 생성을 건너뜁니다.");
     }
 
     #endregion

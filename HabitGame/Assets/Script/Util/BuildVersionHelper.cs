@@ -19,7 +19,7 @@ public static class BuildVersionHelper
     [MenuItem("Build/Log Current Version", false, 0)]
     public static void LogCurrentVersion()
     {
-        Debug.Log($"Current Patch Version: {GetCurrentBundleVersion()}");
+        LogBundleVersion();
     }
 
     [MenuItem("Build/Update Major Version", false, 10)]
@@ -33,14 +33,14 @@ public static class BuildVersionHelper
         var currentBundleVersion = GetCurrentBundleVersion();
         if (!TryParseBundleVersion(currentBundleVersion, out var majorVersion, out var minorVersion, out _))
         {
-            Debug.LogError($"Bundle Version 형식이 올바르지 않습니다: {currentBundleVersion}");
+            LogInvalidVersion(currentBundleVersion);
             return;
         }
 
         var updatedBundleVersion = $"{majorVersion}.{minorVersion + 1}.0";
         PlayerSettings.bundleVersion = updatedBundleVersion;
 
-        Debug.Log($"Bundle Version Updated: {currentBundleVersion} -> {updatedBundleVersion}");
+        LogVersionUpdated(currentBundleVersion, updatedBundleVersion);
     }
     
     [MenuItem("Build/Update Patch Version", false, 30)]
@@ -49,20 +49,20 @@ public static class BuildVersionHelper
         var currentBundleVersion = GetCurrentBundleVersion();
         if (!TryParseBundleVersion(currentBundleVersion, out var majorVersion, out var minorVersion, out var patchVersion))
         {
-            Debug.LogError($"Bundle Version 형식이 올바르지 않습니다: {currentBundleVersion}");
+            LogInvalidVersion(currentBundleVersion);
             return;
         }
 
         if (patchVersion >= MAX_PATCH_VERSION)
         {
-            Debug.LogError($"Patch Version은 {MAX_PATCH_VERSION}을 초과할 수 없습니다: {currentBundleVersion}");
+            LogPatchLimitExceeded(currentBundleVersion);
             return;
         }
 
         var updatedBundleVersion = $"{majorVersion}.{minorVersion}.{patchVersion + 1}";
         PlayerSettings.bundleVersion = updatedBundleVersion;
 
-        Debug.Log($"Bundle Version Updated: {currentBundleVersion} -> {updatedBundleVersion}");
+        LogVersionUpdated(currentBundleVersion, updatedBundleVersion);
     }
 
     [MenuItem("Build/Enable Auto Build Version Update", false, 40)]
@@ -99,6 +99,34 @@ public static class BuildVersionHelper
         return int.TryParse(versionParts[0], out majorVersion) && majorVersion >= 0 &&
                int.TryParse(versionParts[1], out minorVersion) && minorVersion >= 0 &&
                int.TryParse(versionParts[2], out patchVersion) && patchVersion >= 0 && patchVersion <= MAX_PATCH_VERSION;
+    }
+
+    #endregion
+
+    #region 4. Test Methods
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private static void LogBundleVersion()
+    {
+        Debug.Log($"Current Patch Version: {GetCurrentBundleVersion()}");
+    }
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private static void LogInvalidVersion(string currentBundleVersion)
+    {
+        Debug.LogError($"Bundle Version 형식이 올바르지 않습니다: {currentBundleVersion}");
+    }
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private static void LogVersionUpdated(string currentBundleVersion, string updatedBundleVersion)
+    {
+        Debug.Log($"Bundle Version Updated: {currentBundleVersion} -> {updatedBundleVersion}");
+    }
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private static void LogPatchLimitExceeded(string currentBundleVersion)
+    {
+        Debug.LogError($"Patch Version은 {MAX_PATCH_VERSION}을 초과할 수 없습니다: {currentBundleVersion}");
     }
 
     #endregion

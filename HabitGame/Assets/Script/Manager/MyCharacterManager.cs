@@ -199,11 +199,6 @@ public class MyCharacterManager : ManagerBase<MyCharacterManager>
         return _waterPointHandler.CheckCount;
     }
 
-    public void LogSiestaTimeRecordList()
-    {
-        _myCharacterData.LogSiestaTimeRecordList();
-    }
-
     public void UpdateXmlData()
     {
         _xmlDataManager.SerializeXmlData<MyCharacterData>(_myCharacterData);
@@ -217,6 +212,16 @@ public class MyCharacterManager : ManagerBase<MyCharacterManager>
     private void SynchronizeDictionaryAndList()
     {
         _myCharacterData.SynchronizeDictionaryAndList();
+    }
+
+    #endregion
+
+    #region 6. Test Methods
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    public void LogSiestaTimeRecordList()
+    {
+        _myCharacterData.LogSiestaTimeRecordList();
     }
 
     #endregion

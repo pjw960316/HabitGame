@@ -97,11 +97,21 @@ public sealed class FieldObjectPlayer : FieldObjectBase
     {
         if (_fieldObjectAnimator == null)
         {
-            Debug.LogWarning($"{name} has no FieldObjectAnimator. Animation change skipped.");
+            LogMissingAnimator();
             return;
         }
 
         _fieldObjectAnimator.ChangeAnimation(enumKey);
+    }
+
+    #endregion
+
+    #region 6. Test Methods
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogMissingAnimator()
+    {
+        Debug.LogWarning($"{name} has no FieldObjectAnimator. Animation change skipped.");
     }
 
     #endregion

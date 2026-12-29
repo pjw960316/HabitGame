@@ -157,12 +157,10 @@ public class GameStartManagerMono : MonoBehaviour
     private void InitializeScriptableObjects()
     {
         var scriptableObjectList = new List<ScriptableObject>();
-        var scriptableObjectCount = 0;
         
         foreach (var scriptableObject in _scriptableObjectModels)
         {
             scriptableObjectList.Add(scriptableObject);
-            scriptableObjectCount++;
         }
 
         var scriptableObjectManager = ScriptableObjectManager.Instance;
@@ -170,7 +168,7 @@ public class GameStartManagerMono : MonoBehaviour
         
         ScriptableObjectManager.Instance.RegisterAllScriptableObjects(scriptableObjectList);
 
-        Debug.Log($"{scriptableObjectCount}개의 ScriptableObject가 Model로 _modelList에 추가되었습니다.");
+        LogScriptableObjectsRegistered(scriptableObjectList.Count);
     }
 
     private void InitializeXmlData()
@@ -180,7 +178,7 @@ public class GameStartManagerMono : MonoBehaviour
 
         xmlDataManager.RegisterDeserializedXmlData();
 
-        Debug.Log($"{xmlDataManager.GetDeserializedXmlListCount()}개의 xml이 Model로 _modelList에 추가되었습니다.");
+        LogXmlRegistered(xmlDataManager.GetDeserializedXmlListCount());
     }
 
     #endregion
@@ -203,17 +201,9 @@ public class GameStartManagerMono : MonoBehaviour
     private void ChangeScene()
     {
         //log
-        Debug.Log("Scene Change");
+        LogSceneChange();
         
         SceneChangeManager.Instance.LoadScene(MAIN_SCENE_NAME);
-    }
-
-    private void PrintManagers()
-    {
-        foreach (var manager in _managerList)
-        {
-            Debug.Log(manager);
-        }
     }
 
     private void InjectManagers()
@@ -252,7 +242,7 @@ public class GameStartManagerMono : MonoBehaviour
             alarmData.SetSleepingAudioClipDictionary(key, memoryLoadedAudioClip);
 
             //log
-            Debug.Log($"{relativePath}의 음원 파일 {memoryLoadedAudioClip?.name}이 비동기로 로드 되었습니다");
+            LogAudioClipLoaded(relativePath, memoryLoadedAudioClip);
         }
 
         ChangeScene();
@@ -266,6 +256,43 @@ public class GameStartManagerMono : MonoBehaviour
         await UniTask.Delay(TimeSpan.FromSeconds(loadSceneBackgroundPlayTime));
 
         Destroy(gameObject);
+    }
+
+    #endregion
+
+    #region 7. Test Methods
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogScriptableObjectsRegistered(int scriptableObjectCount)
+    {
+        Debug.Log($"{scriptableObjectCount}개의 ScriptableObject가 Model로 _modelList에 추가되었습니다.");
+    }
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogXmlRegistered(int count)
+    {
+        Debug.Log($"{count}개의 xml이 Model로 _modelList에 추가되었습니다.");
+    }
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogSceneChange()
+    {
+        Debug.Log("Scene Change");
+    }
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void LogAudioClipLoaded(string relativePath, AudioClip memoryLoadedAudioClip)
+    {
+        Debug.Log($"{relativePath}의 음원 파일 {memoryLoadedAudioClip?.name}이 비동기로 로드 되었습니다");
+    }
+
+    [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
+    private void PrintManagers()
+    {
+        foreach (var manager in _managerList)
+        {
+            Debug.Log(manager);
+        }
     }
 
     #endregion
