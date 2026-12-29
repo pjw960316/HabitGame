@@ -76,9 +76,7 @@ public sealed class NotionManager : ManagerBase<NotionManager>
     #region 5. Methods
 
     // WARNING
-    // 반드시 한 개의 페이지가 나와야한다.
-    // 하지만 알맞은 query의 페이지를 찾아도. 하위 페이지까지 가져온다.
-    // 그러므로 내부에서 추가적인 검증 호출을 통해 한 개만 페이지를 가져오도록 해야 한다.
+    // ParseNotionPageID를 통해 한 개의 페이지를 리턴해야 한다.
     private async UniTask<string> RequestNotionPageID(string query)
     {
         var responseJson = await RequestNotionSearchJson(query);
@@ -239,7 +237,8 @@ public sealed class NotionManager : ManagerBase<NotionManager>
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
     private static void LogTestPageID(int candidateCount, string pageId)
     {
-        Debug.Log($"[Notion Test] 후보 {candidateCount}개, 최종 페이지 ID: {pageId ?? "null (일치하는 페이지를 하나로 확정할 수 없음)"}");
+        var result = string.IsNullOrEmpty(pageId) ? "일치하는 페이지를 하나로 확정할 수 없음" : $"페이지 1개 추출 성공\n최종 페이지 ID: {pageId}";
+        Debug.Log($"[Notion Test] 후보 {candidateCount}개\n{result}");
     }
 
     [System.Diagnostics.Conditional("GLOBAL_TEST_MODE")]
